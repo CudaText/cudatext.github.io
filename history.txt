@@ -3,6 +3,62 @@
   - fixed
   * changed
 
+1.242.1 (2026/12)
+
++ add: option "ui_fast_edit"; it makes sense to disable it only if fast-edit mode exposes a bug
++ add: non-Windows: using AI, we could speedup text-renderer by 7%...30%, by grouping text-out of the same-styled lexer 'tokens' (by Alexey T and @slicke)
++ add: Windows: detection of changed files of opened tabs is now event-driven, it uses ReadDirectoryChangesW API instead of polling loop. Folders which reject this API (e.g. some network shares) automatically fall back to old polling. New option "ui_notif_mode" ("auto"/"native"/"poll") to control it; other OSes still use polling (by @badrelmers with AI)
++ add: Python API dirwatch_proc(): plugins can watch folders (or single files) for file changes (by @badrelmers with AI)
+
++ add: Project Manager improvements; see changelog in "py/cuda_project_man/readme/history.txt" (by @badrelmers)
++ add: 'fast way' of lexer-parsing is allowed is more cases, when option "lexer_folding_max_lines" takes effect (on big files), e.g. typing "+" inside an identifier in JavaScript function-header now allows 'fast way' because folding is disabled and no folding can be broken by "+" (by Alexey with Z.ai)
+
+* change: deleted option "ui_statusbar_hint_lines"
+* change: click on statusbar message-cell now shows listbox-dialog with all previous messages; keys supported: Up/Down/Esc/Del/Ctrl+C
+* change: changed possible values for option "underline_color_size", ie values 10 and 11 not supported anymore
+* change: deleted option "renderer_anti_flicker", seems useless; if somebody still needs it, write a Github issue
+
+- fix: in some cases, when using session, app does not reload file contents from disk after restart; see details in the Github issue #6745 (thanks @Wandered-again)
+- fix: file editings which make document shorter, did not auto-cleanup these items near end-of-document: fold-ranges, bookmarks, gutter decors (thanks @Wandered-again)
+- fix: file reopening resets renamed tab-caption (thanks @king.midas)
+- fix: resetting of code-tree folded-states on switching tabs, when code-tree-filter is not empty (thanks @mix-7)
+- fix: Comments plugin: index-error on commenting stream block
+
+1.241.1 (2026/12)
+
+- fix: app slowdown, when Project Manager does filtering with huge count of folders, eg folder C:\ (by @badrelmers)
+- fix: Find-next with multi-line search-result can leave the caret out of screen (thanks @Wandered-again)
+- fix: commands "Bookmarks: go to next/previous" could hang the app in some cases (thanks @Wandered-again)
+- fix: command "Rename file" overwrote existing file without confirm (thanks @Wandered-again)
+- fix: commands "Delete ... blank/duplicate lines" did not mark ui-tab as modified (thanks @Wandered-again)
+- fix: commands "Show+focus bottom panel / output" did not focus the panel if it's already visible, on Gtk2/Qt5/Qt6
+- fix: commands "Shuffle lines", "Reverse lines", "Sort lines" made incorrect wrap-info if word-wrap=on (thanks @Wandered-again)
+- fix: API dlg_menu ignored param "h" (thanks @Wandered-again)
+- fix: API replace/delete worked wrongly on incorrect API-call range (thanks @Wandered-again)
+
+1.241.0 (2026/12)
+
++ add: new 'fast way' of lexer-parsing, without calling parser-thread (ie in the main thread), on editing inside a single line, with single caret. The effect of 'fast way' is visible mainly on big files (eg 10K lines C++ file) on older PCs (by Alexey with Z.ai)
+
++ add: Project Manager improvements: (by @badrelmers)
+    - fix: a project did not reopen at CudaText start with "ui_reopen_session":false
+    - fix: focus auto jumps to favorite section on Linux
+    + add: Favorites window now keeps its size (and the maximized state) across CudaText restarts
+    + add: Favorites in tree: show owning folder
+    + add: new option "Read '.gitignore' of root folders"
+    + add: OS-like sorting for "sort by name" using "natsort" library for Windows/Mac/Linux
+    + add: new option to Hide the Favorites window's attachment columns
+    + add: dlg_menu 'Find favorite' and similar menus like "Add opened" clamp long names
+    * change: ignore-separator back to ';' instead of '/'
+
+* change: removed command-line option '-ns' because it was trivial alias to '-nsl -nss'
++ add: Addons Manager: keep "plugin_disabled" file on plugin updating (by @badrelmers)
+- fix: command-line option '-nss' should disable session saving _always_: before is worked differently for default-session or not (by @badrelmers and AI)
+- fix: bug in detecting lexer for mixed-case extension like 'tmPreferences' (thanks @PalmtopTiger)
+- fix: replace of RegEx '(..)' to '<$1>': pressing 'Replace' many times replaced with '<>' (thanks @favdish, fixed by Z.ai)
+- fix: search of RegEx '..' gave first match of length=1
+- fix: regression in Linux/gtk2: crash on clicking Breadcrumbs bar
+
 1.240.0 (2026/11)
 
 + add: new API to show Markdown with formatting/tables/pictures/bullets; it will be used in LSP_Client and later in other plugins (thanks @badrelmers)
